@@ -1,0 +1,28 @@
+[package]
+name = "wordcraft-ios"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "WordCraft for iPhone and iPad (eframe on UIKit, wgpu on Metal)"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "wordcraft-ios"
+path = "src/main.rs"
+
+[dependencies]
+wordcraft-doc = { workspace = true }
+wordcraft-engine = { workspace = true }
+wordcraft-fonts = { workspace = true }
+wordcraft-ui-egui = { workspace = true }
+# No `clipboard` (arboard has no iOS backend), Wayland or X11: one UIKit window drawn with Metal.
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "links"] }
+egui = { workspace = true }
+log = { workspace = true }
+web-time = { workspace = true }
+# The suite's libraries without the desktop-only parts (system clipboard, native menus, updates,
+# Apple events): the file service draws its own chooser, the clipboard is the app's own.
+craft = { workspace = true, features = ["ui", "ui-app", "dialogs", "settings", "window", "platform-appearance", "platform-clipboard", "print"] }

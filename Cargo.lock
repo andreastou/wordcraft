@@ -6708,8 +6708,6 @@ dependencies = [
 [[package]]
 name = "rfd"
 version = "0.17.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20dafead71c16a34e1ff357ddefc8afc11e7d51d6d2b9fbd07eaa48e3e540220"
 dependencies = [
  "block2 0.6.2",
  "dispatch2",
@@ -9436,6 +9434,21 @@ dependencies = [
  "craft-tiff",
  "image",
  "serde",
+]
+
+[[package]]
+name = "wordcraft-ios"
+version = "0.20.2"
+dependencies = [
+ "craft",
+ "eframe",
+ "egui",
+ "log",
+ "web-time",
+ "wordcraft-doc",
+ "wordcraft-engine",
+ "wordcraft-fonts",
+ "wordcraft-ui-egui",
 ]
 
 [[package]]

@@ -1,0 +1,67 @@
+# WordCraft for iPhone and iPad: builds an unsigned .ipa on a macOS runner and keeps it as a run
+# artifact. Install it with a sideloading tool (AltStore, SideStore, Sideloadly), which signs it
+# with your own Apple ID. See packaging/ios/README.md.
+name: iOS app
+
+on:
+  push:
+    branches: [main, ios]
+    paths:
+      - "apps/wordcraft-ios/**"
+      - "crates/**"
+      - "packaging/ios/**"
+      - "vendor/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: Unsigned .ipa (iPhone, iPad)
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        with:
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ${{ runner.temp }}/ios-target
+          key: ios-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ios-
+      - name: Environment
+        run: |
+          {
+            echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ios-target"
+            echo "DIST=$RUNNER_TEMP/ios-dist"
+            echo "CRAFT_FONTS_DIR=$GITHUB_WORKSPACE/craft-fonts"
+          } >>"$GITHUB_ENV"
+      - name: Build the .ipa
+        run: bash packaging/ios/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WordCraft-ios-unsigned
+          path: ${{ runner.temp }}/ios-dist/*.ipa
+          if-no-files-found: error
