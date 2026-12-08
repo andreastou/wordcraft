@@ -70,14 +70,10 @@ pub fn run() -> eframe::Result {
             let (intake, _sender) = FileIntake::new(Wake::new(wake));
             let mut session = Session::new(wordcraft_engine::doc::Document::new());
             session.system_region = wordcraft_ui_egui::i18n::system_region();
-            session.normal_store = settings_dir.as_deref().map(|dir| -> Arc<dyn wordcraft_engine::normal_template::NormalStore> {
-                wordcraft_engine::normal_template::FileStore::in_dir(dir)
-            });
-            let services = Services {
-                templates_dir: settings_dir.as_ref().map(|d| d.join("Templates")),
-                intake: Some(intake),
-                ..Default::default()
-            };
+            session.normal_store = settings_dir
+                .as_deref()
+                .map(|dir| -> Arc<dyn wordcraft_engine::normal_template::NormalStore> { wordcraft_engine::normal_template::FileStore::in_dir(dir) });
+            let services = Services { templates_dir: settings_dir.as_ref().map(|d| d.join("Templates")), intake: Some(intake), ..Default::default() };
             // There is no system file panel on iOS: WordCraft's own chooser answers every pick.
             let mut app = WordApp::new(session, services).with_host(host).with_settings(settings.clone()).with_fallback_chooser(true);
             if let Some(dir) = &settings_dir {
