@@ -4,6 +4,9 @@
 //! UIKit window through eframe (wgpu on Metal). Built as an `.app` bundle and packed into an `.ipa`
 //! by `packaging/ios/package.sh`.
 //!
+//! Touch: a swipe scrolls, a tap clicks, a press and hold selects, and pinching zooms (`touch`). The
+//! document opens at page width, and the rulers start hidden.
+//!
 //! Differences from the desktop app: one window (documents are drawn inside it, as in the browser);
 //! Open and Save use WordCraft's own file chooser, which starts in the app's Documents folder (shown in
 //! the Files app under On My iPhone › WordCraft); the clipboard is WordCraft's own; no control
@@ -14,6 +17,8 @@
 mod paths;
 #[cfg(target_os = "ios")]
 mod shell;
+#[cfg(any(target_os = "ios", test))]
+mod touch;
 
 #[cfg(target_os = "ios")]
 fn main() -> eframe::Result {

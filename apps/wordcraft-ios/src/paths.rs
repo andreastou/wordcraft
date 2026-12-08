@@ -18,6 +18,7 @@ pub fn settings(home: &Path) -> PathBuf {
 }
 
 /// The sandbox container, from `HOME` (iOS always sets it for an app).
+#[cfg(target_os = "ios")]
 pub fn home() -> Option<PathBuf> {
     std::env::var_os("HOME").filter(|h| !h.is_empty()).map(PathBuf::from)
 }

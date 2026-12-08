@@ -22,6 +22,7 @@ wordcraft-ui-egui = { workspace = true }
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "links"] }
 egui = { workspace = true }
 log = { workspace = true }
+serde_json = { workspace = true }
 web-time = { workspace = true }
 # The suite's libraries without the desktop-only parts (system clipboard, native menus, updates,
 # Apple events): the file service draws its own chooser, the clipboard is the app's own.

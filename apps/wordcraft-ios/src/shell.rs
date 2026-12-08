@@ -38,6 +38,7 @@ pub fn run() -> eframe::Result {
     if let Some(dir) = &settings_dir {
         load_user_fonts(dir);
     }
+    let first_run = settings_dir.as_ref().is_none_or(|dir| !dir.join("config.toml").exists());
     let settings = open_settings(settings_dir.clone());
 
     let options = eframe::NativeOptions {
@@ -88,8 +89,16 @@ pub fn run() -> eframe::Result {
             let doc = app.session.normal_document();
             app.replace_startup_document(doc);
             app.tell_about_font_downloads();
+            // A phone screen is narrower than a page: show the whole width, and give the rulers' room to the
+            // page until the person turns them on.
+            if let Err(e) = app.run("view.pageWidth", serde_json::json!({})) {
+                log::warn!("page width: {e}");
+            }
+            if first_run && let Err(e) = app.run("view.ruler", serde_json::json!({"value": false})) {
+                log::warn!("rulers: {e}");
+            }
             app.start_screen();
-            Ok(Box::new(Phone { app, panels, settings }))
+            Ok(Box::new(Phone { app, panels, settings, touch: crate::touch::Touch::default() }))
         }),
     )
 }
@@ -100,10 +109,16 @@ struct Phone {
     /// The file service's chooser; on iOS it always draws WordCraft's own.
     panels: FilePanels,
     settings: SharedSettings<Prefs>,
+    /// Turns finger input into taps, swipes, holds and pinches.
+    touch: crate::touch::Touch,
 }
 
 impl eframe::App for Phone {
-    fn raw_input_hook(&mut self, ctx: &egui::Context, _raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if self.touch.filter(raw) {
+            // A finger is resting: look again soon, so it becomes a hold without moving.
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(crate::touch::HOLD / 4.0));
+        }
         embed::before_input(ctx, |out| self.app.frame_input(out));
     }
 

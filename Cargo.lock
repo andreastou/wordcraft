@@ -9444,6 +9444,7 @@ dependencies = [
  "eframe",
  "egui",
  "log",
+ "serde_json",
  "web-time",
  "wordcraft-doc",
  "wordcraft-engine",
