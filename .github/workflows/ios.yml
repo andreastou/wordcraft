@@ -26,7 +26,12 @@ concurrency:
 jobs:
   ipa:
     name: Unsigned .ipa (iPhone, iPad)
-    runs-on: macos-15
+    # Two kinds of Mac: whichever GitHub has free first builds the .ipa (both build the same one).
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     env:
       CARGO_TERM_COLOR: always
@@ -62,6 +67,6 @@ jobs:
         run: bash packaging/ios/package.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: WordCraft-ios-unsigned
+          name: WordCraft-ios-unsigned-${{ matrix.runner }}
           path: ${{ runner.temp }}/ios-dist/*.ipa
           if-no-files-found: error
